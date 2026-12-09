@@ -9,7 +9,7 @@ import android.util.Base64;
 import java.io.*;
 public class MainActivity extends Activity {
  WebView web; ValueCallback<Uri[]> picker; byte[] pending;
- @Override public void onCreate(Bundle b){super.onCreate(b);web=new WebView(this);setContentView(web);web.setPadding(0,0,0,0);web.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});web.requestApplyInsets();
+ @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(0xff011f41);getWindow().setNavigationBarColor(0xff011f41);android.widget.FrameLayout root=new android.widget.FrameLayout(this);root.setBackgroundColor(0xff011f41);web=new WebView(this);root.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));setContentView(root);root.setOnApplyWindowInsetsListener((v,i)->{if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets bars=i.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout()|android.view.WindowInsets.Type.ime());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);}else{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());}return i;});root.requestApplyInsets();
  WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);
  web.addJavascriptInterface(new Bridge(),"AndroidM360");
  web.setWebViewClient(new WebViewClient(){
