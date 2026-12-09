@@ -2,5 +2,5 @@ plugins { id 'com.android.application' }
 android {
  namespace 'it.mister360.app'
  compileSdk 35
- defaultConfig { applicationId 'it.mister360.app'; minSdk 23; targetSdk 35; versionCode 3; versionName '1.0.2' }
+ defaultConfig { applicationId 'it.mister360.app'; minSdk 23; targetSdk 35; versionCode 4; versionName '1.0.3' }
 }
