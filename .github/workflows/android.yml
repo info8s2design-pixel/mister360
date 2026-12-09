@@ -6,7 +6,7 @@ on:
       - 'android/**'
       - '.github/workflows/android.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -49,3 +49,13 @@ jobs:
           name: Mister360-1.0.4-signed
           path: dist/Mister360-1.0.4.apk
           if-no-files-found: error
+
+      - name: Publish signed public release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.4 >/dev/null 2>&1; then
+            gh release upload v1.0.4 dist/Mister360-1.0.4.apk --clobber
+          else
+            gh release create v1.0.4 dist/Mister360-1.0.4.apk --target "$GITHUB_SHA" --title "Mister 360 v1.0.4 | Il calcio sotto controllo" --notes "Prima versione pubblica Android. APK firmato, gratuito, offline, senza account o pubblicità. Prima di aggiornare, esportare un backup JSON."
+          fi
