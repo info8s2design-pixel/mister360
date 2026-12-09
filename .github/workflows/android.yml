@@ -24,7 +24,7 @@ jobs:
           mkdir -p android/app/src/main/assets/web
           cp index.html *.js *.svg manifest.json android/app/src/main/assets/web/
           python3 android/prepare.py
-          sed -i 's/v1.0.0 Android test/v1.0.2 Android/g' android/app/src/main/assets/web/index.html
+          sed -i 's/v1.0.0 Android test/v1.0.3 Android/g' android/app/src/main/assets/web/index.html
       - name: Compile release APK
         run: gradle -p android assembleRelease
       - name: Sign and verify APK
@@ -42,10 +42,10 @@ jobs:
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           mkdir -p dist
-          "$BT/apksigner" sign --ks "$KS" --ks-pass env:KS_PASS --key-pass env:KS_PASS --out dist/Mister360-1.0.2.apk "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" verify --verbose --print-certs dist/Mister360-1.0.2.apk
+          "$BT/apksigner" sign --ks "$KS" --ks-pass env:KS_PASS --key-pass env:KS_PASS --out dist/Mister360-1.0.3.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs dist/Mister360-1.0.3.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Mister360-1.0.2-signed
-          path: dist/Mister360-1.0.2.apk
+          name: Mister360-1.0.3-signed
+          path: dist/Mister360-1.0.3.apk
           if-no-files-found: error
