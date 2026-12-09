@@ -24,9 +24,28 @@ jobs:
           mkdir -p android/app/src/main/assets/web
           cp index.html *.js *.svg manifest.json android/app/src/main/assets/web/
           python3 android/prepare.py
-      - name: Compile test APK
-        run: gradle -p android assembleDebug
+          sed -i 's/v1.0.0 Android test/v1.0.0 Android/g' android/app/src/main/assets/web/index.html
+      - name: Compile release APK
+        run: gradle -p android assembleRelease
+      - name: Sign and verify APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_B64" && test -n "$KS_PASS"
+          umask 077
+          KS="$RUNNER_TEMP/m360.keystore"
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$KS"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          mkdir -p dist
+          "$BT/apksigner" sign --ks "$KS" --ks-pass env:KS_PASS --key-pass env:KS_PASS --out dist/Mister360-1.0.0.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs dist/Mister360-1.0.0.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Mister360-1.0.0-test
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Mister360-1.0.0-signed
+          path: dist/Mister360-1.0.0.apk
+          if-no-files-found: error
