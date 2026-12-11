@@ -5,6 +5,9 @@ on:
     paths:
       - 'android/**'
       - '.github/workflows/android.yml'
+concurrency:
+  group: mister360-android-release
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -59,3 +62,5 @@ jobs:
           else
             gh release create v1.0.4 dist/Mister360-1.0.4.apk --target "$GITHUB_SHA" --title "Mister 360 v1.0.4 | Il calcio sotto controllo" --notes "Prima versione pubblica Android. Manuale PDF disponibile offline in Impostazioni. APK firmato, gratuito, offline, senza account o pubblicità. Prima di aggiornare, esportare un backup JSON."
           fi
+          python3 -c 'import json,re,hashlib; p="dist/Mister360-1.0.4.apk"; c=int(re.search(r"versionCode\s+(\d+)",open("android/app/build.gradle").read()).group(1)); print(json.dumps(dict(versionCode=c,sha256=hashlib.sha256(open(p,"rb").read()).hexdigest())))' > dist/update.json
+          gh release upload v1.0.4 dist/update.json --clobber
