@@ -32,10 +32,10 @@ public class MainActivity extends Activity {
  new Thread(()->{try{
  java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(RELEASE+"update.json?ts="+System.currentTimeMillis()).openConnection();c.setConnectTimeout(8000);c.setReadTimeout(8000);
  org.json.JSONObject j;try(InputStream in=c.getInputStream()){ByteArrayOutputStream o=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){o.write(b,0,n);if(o.size()>16384)throw new IOException();}j=new org.json.JSONObject(o.toString("UTF-8"));}finally{c.disconnect();}
- int code=j.getInt("versionCode");String hash=j.getString("sha256");if(!hash.matches("[a-f0-9]{64}"))throw new IOException();
+ int code=j.getInt("versionCode");String hash=j.getString("sha256");String version=j.optString("versionName","1.0.4");if(!hash.matches("[a-f0-9]{64}"))throw new IOException();
  int installed=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
  runOnUiThread(()->{checking=false;if(isFinishing()||isDestroyed())return;if(code<=installed){if(manual)notice("Mister 360 è aggiornato.");return;}if(!manual&&getPreferences(0).getInt("dismissedUpdate",0)==code)return;
- new android.app.AlertDialog.Builder(this).setTitle("Aggiornamento disponibile").setMessage("Mister 360 1.0.4 · build "+code+"\nPrima di aggiornare, esporta un backup JSON. Android chiederà conferma.").setPositiveButton("Aggiorna ora",(d,w)->downloadUpdate(hash,code)).setNegativeButton("Più tardi",(d,w)->getPreferences(0).edit().putInt("dismissedUpdate",code).apply()).show();});
+ new android.app.AlertDialog.Builder(this).setTitle("Aggiornamento disponibile").setMessage("Mister 360 "+version+" · build "+code+"\nPrima di aggiornare, esporta un backup JSON. Android chiederà conferma.").setPositiveButton("Aggiorna ora",(d,w)->downloadUpdate(hash,code)).setNegativeButton("Più tardi",(d,w)->getPreferences(0).edit().putInt("dismissedUpdate",code).apply()).show();});
  }catch(Exception e){runOnUiThread(()->{checking=false;if(manual)notice("Verifica non disponibile. Riprova con Internet.");});}}).start();}
  private void downloadUpdate(String hash,int code){
  if(downloading)return;
