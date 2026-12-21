@@ -25,7 +25,7 @@ jobs:
       - name: Bundle web app
         run: |
           mkdir -p android/app/src/main/assets/web
-          cp index.html *.js *.svg manifest.json Mister360_Manuale_Utente_1.0.4.pdf android/app/src/main/assets/web/
+          cp index.html *.js *.svg manifest.json Mister360_Manuale_Utente_1.0.5.pdf android/app/src/main/assets/web/
           python3 android/prepare.py
           sed -i 's/v1.0.0 Android test/v1.0.5 Android/g' android/app/src/main/assets/web/index.html
       - name: Compile release APK
